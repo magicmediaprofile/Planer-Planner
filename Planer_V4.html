@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business & Wellness Planner V4.9.2 PRO</title>
+    <link rel="stylesheet" href="Planer_styles.css?v=4.9.2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="theme-sage">
+    <div id="v4-version-label" style="position:fixed; top:5px; right:5px; font-size:10px; color:#ccc; z-index:9999;">V4.9.2 SKULL EASTER EGG</div>
+    
+    <div id="app" class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="logo-stealth-zone">
+                <div class="logo">
+                    <span class="logo-icon">📅</span>
+                    <span class="logo-text">Planer V4.9.2</span>
+                </div>
+                <!-- Stealth Tools revealed on hover over zone -->
+                <div class="stealth-tools">
+                    <button id="open-settings" class="nav-btn-mini">⚙️ Konfiguracja</button>
+                    <button id="toggle-help" class="nav-btn-mini">💡 Pomoc: ON</button>
+                    <button id="nav-month-stealth" class="nav-btn-mini">📅 Kalendarz Pelny</button>
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <button id="nav-today" class="nav-btn">Dzisiaj</button>
+                <button id="nav-week" class="nav-btn active">Tydzień</button>
+                <button id="nav-month" class="nav-btn">Kalendarz</button>
+            </div>
+
+            <div class="wellness-section">
+                <p class="section-title">Energia</p>
+                <button id="add-coffee-btn" class="coffee-btn" title="Dodaj kawkę!">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 8h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2"></path>
+                        <path d="M2 8h16v7a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                        <line x1="6" y1="1" x2="6" y2="4"></line>
+                        <line x1="10" y1="1" x2="10" y2="4"></line>
+                        <line x1="14" y1="1" x2="14" y2="4"></line>
+                    </svg>
+                    <span class="skull-icon">💀</span>
+                </button>
+                <div id="coffee-counter-row" class="coffee-icons" style="margin-top:10px;"></div>
+            </div>
+
+            <div class="productivity-card circular">
+                <p class="score-label">Produktywność</p>
+                <div class="prod-chart-container">
+                    <div id="prod-circle" class="prod-circle">
+                        <div id="header-score" class="prod-value">0%</div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main -->
+        <main class="content">
+            <header class="content-header-v45">
+                <div class="hero-header-row">
+                    <div class="hero-actions">
+                        <button id="prev-day" class="btn-nav-v4">←</button>
+                        <button id="add-task-btn-header" class="btn-add-v4">+</button>
+                        <button id="next-day" class="btn-nav-v4">→</button>
+                    </div>
+                    <div id="header-day-name" class="hero-item text-capitalize">Dzień</div>
+                    <div id="header-date-str" class="hero-item interactive-date">00.00.0000</div>
+                    <div id="hero-clock" class="hero-item" style="margin-left:auto;">00:00:00</div>
+                </div>
+                <div id="header-namedays" class="header-subtitle interactive-date" onclick="app.showExpandedNames()">Imieniny: ...</div>
+            </header>
+
+            <div id="main-view-container" style="gap:20px;">
+                <div id="day-view" class="planner-grid-v4 hidden">
+                    <div class="timeline-column">
+                        <div class="timeline-scroll-v4" id="timeline-container"></div>
+                    </div>
+                    <div class="task-column">
+                        <div class="task-tabs"><button class="tab-btn active">Zadania Dnia</button></div>
+                        <div id="task-list" class="task-list" style="gap:15px; display:flex; flex-direction:column;"></div>
+                    </div>
+                </div>
+                <div id="week-view" class="week-grid-timeline"></div>
+                <section id="logistics-dashboard" class="weekly-dashboard hidden" style="margin-top:20px;">
+                    <div class="dashboard-header"><h2>Logistyka</h2></div>
+                    <div class="stats-grid" style="gap:15px;">
+                        <div class="stat-card"><div class="stat-val" id="log-work-hours">0h</div><div class="stat-label">Praca</div></div>
+                        <div class="stat-card"><div class="stat-val" id="log-travel-time">0h</div><div class="stat-label">Dojazd</div></div>
+                        <div class="stat-card"><div class="stat-val" id="log-costs">0 PLN</div><div class="stat-label">Suma</div></div>
+                    </div>
+                </section>
+                <div id="month-view" class="month-grid hidden"></div>
+            </div>
+        </main>
+
+        <!-- Modals -->
+        <div id="task-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-category-toggle">
+                    <label class="radio-circle-container">
+                        <input type="radio" id="cat-work" name="task-category-toggle" value="work" checked>
+                        <span class="radio-circle"></span>
+                        <span class="radio-label">Służbowo</span>
+                    </label>
+                    <label class="radio-circle-container">
+                        <input type="radio" id="cat-private" name="task-category-toggle" value="private">
+                        <span class="radio-circle"></span>
+                        <span class="radio-label">Prywatnie</span>
+                    </label>
+                </div>
+
+                <form id="task-form" style="gap:10px; display:flex; flex-direction:column; margin-top:20px;">
+                    <input type="hidden" id="task-date-hidden">
+                    <div class="v4-form-field"><input type="text" id="task-name" placeholder=" " required><label>Nazwa zadania</label></div>
+                    <div class="form-row">
+                        <div class="v4-form-field">
+                            <select id="task-activity" required>
+                                <option value="" disabled selected hidden>Aktywność: meeting, telefon...</option>
+                                <option value="meeting">Spotkanie 🤝</option>
+                                <option value="phone">Telefon 📞</option>
+                                <option value="email">Email 📧</option>
+                                <option value="report">Sprawozdanie 📝</option>
+                                <option value="other">Inne ⚙️</option>
+                            </select>
+                            <label>Aktywność</label>
+                        </div>
+                    </div>
+                    <div class="v4-form-field"><input type="text" id="task-location" placeholder=" "><label>Lokalizacja 📍</label></div>
+                    
+                    <div id="meeting-specifics" class="hidden">
+                        <div class="section-flex" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                            <label style="font-size:0.65rem; font-weight:700; color:var(--text-muted);">Uczestnicy</label>
+                            <button type="button" id="add-participant-btn" class="btn-add-mini" style="background:var(--accent-primary); border:none; color:white; width:20px; height:20px; border-radius:50%; cursor:pointer;">+</button>
+                        </div>
+                        <!-- V4.8.5 Inline Builder -->
+                        <div id="part-inline-container" class="inline-add-container hidden">
+                            <input type="text" id="part-inline-input" class="inline-add-input" placeholder="Osoba...">
+                            <button type="button" id="part-inline-save" class="btn-save-mini">✓</button>
+                        </div>
+                        <div id="participants-list-builder" class="doc-builder-list"></div>
+                    </div>
+
+                    <details class="v4-details"><summary>Przygotowanie i Dokumenty</summary>
+                        <div style="padding-top:10px;">
+                            <div class="v4-form-field">
+                                <select id="import-history"><option value="">-- Brak --</option></select>
+                                <label>Import z historii</label>
+                            </div>
+                            <div class="section-flex" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                                <label style="font-size:0.65rem; font-weight:700; color:var(--text-muted);">Dokumenty</label>
+                                <button type="button" id="add-doc-btn" class="btn-add-mini" style="background:var(--accent-primary); border:none; color:white; width:20px; height:20px; border-radius:50%; cursor:pointer;">+</button>
+                            </div>
+                            <!-- V4.8.5 Inline Builder -->
+                            <div id="doc-inline-container" class="inline-add-container hidden">
+                                <input type="text" id="doc-inline-input" class="inline-add-input" placeholder="Dokument...">
+                                <button type="button" id="doc-inline-save" class="btn-save-mini">✓</button>
+                            </div>
+                            <div id="documents-list-builder" class="doc-builder-list"></div>
+                        </div>
+                    </details>
+
+                    <details class="v4-details">
+                        <summary>Czas i Priorytet</summary>
+                        <div class="form-row" style="padding-top:10px;">
+                            <div class="v4-form-field">
+                                <select id="task-type">
+                                    <option value="flexible">Elastyczne</option>
+                                    <option value="fixed">Stała godzina</option>
+                                </select>
+                                <label>Typ zadania</label>
+                            </div>
+                            <div id="fixed-time-group" class="v4-form-field hidden">
+                                <input type="time" id="task-start">
+                                <label>Start</label>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="v4-form-field">
+                                <input type="number" id="task-duration" value="30">
+                                <label>Czas (min)</label>
+                            </div>
+                            <div class="v4-form-field">
+                                <select id="task-priority">
+                                    <option value="low">Niski</option>
+                                    <option value="medium" selected>Średni</option>
+                                    <option value="high">Wysoki</option>
+                                </select>
+                                <label>Priorytet</label>
+                            </div>
+                        </div>
+                    </details>
+                    
+                    <div id="logistics-costs-section">
+                        <label class="v4-pill-toggle">
+                            <span class="toggle-title">Logistyka i Koszty</span>
+                            <input type="checkbox" id="toggle-costs-fields">
+                            <span class="toggle-dot"></span>
+                        </label>
+                        
+                        <details class="v4-details hidden" id="costs-details">
+                            <summary>Lista wydatków</summary>
+                            <div class="costs-checklist">
+                                <div class="cost-checklist-item">
+                                    <input type="checkbox" class="cost-checkbox" id="check-fuel">
+                                    <label for="check-fuel" class="cost-label">Kilometry</label>
+                                    <div class="cost-amount-wrapper"><input type="number" id="cost-fuel" class="cost-amount-input" placeholder="PLN"></div>
+                                </div>
+                                <div class="cost-checklist-item">
+                                    <input type="checkbox" class="cost-checkbox" id="check-meals">
+                                    <label for="check-meals" class="cost-label">Posiłki</label>
+                                    <div class="cost-amount-wrapper"><input type="number" id="cost-meals" class="cost-amount-input" placeholder="PLN"></div>
+                                </div>
+                                <div class="cost-checklist-item">
+                                    <input type="checkbox" class="cost-checkbox" id="check-hotel">
+                                    <label for="check-hotel" class="cost-label">Noclegi</label>
+                                    <div class="cost-amount-wrapper"><input type="number" id="cost-hotel" class="cost-amount-input" placeholder="PLN"></div>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                    
+                    <div class="modal-footer" style="padding-top:10px; display:flex; gap:10px;"><button type="button" id="close-modal" class="btn-secondary" style="flex:1;">Zamknij</button><button type="submit" class="btn-primary" style="flex:1;">Zachowaj</button></div>
+                </form>
+            </div>
+        </div>
+
+        <div id="settings-modal" class="modal hidden">
+            <div class="modal-content">
+                <h2>Ustawienia Planera</h2>
+                <form id="settings-form" style="gap:25px; display:flex; flex-direction:column;">
+                    <div class="form-row"><div class="v4-form-field"><input type="time" id="work-start" required><label>Start pracy</label></div><div class="v4-form-field"><input type="time" id="work-end" required><label>Koniec pracy</label></div></div>
+                    <div class="modal-footer"><button type="button" id="close-settings" class="btn-secondary">Anuluj</button><button type="submit" class="btn-primary">Zapisz</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script src="Planer_optimizer.js?v=4.9.2"></script>
+    <script src="Planer_app.js?v=4.9.2"></script>
+</body>
+</html>
